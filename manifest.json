@@ -1,0 +1,35 @@
+{
+  "name": "포차코 & 키티 피클 회의실",
+  "short_name": "피클 회의실",
+  "description": "포차코와 헬로키티가 돌아다니는 아기자기한 피클 회의실. 친구 피클을 초대하고 화이트보드에 안건을 적어 보세요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#fff5f7",
+  "theme_color": "#ff7aa2",
+  "categories": ["lifestyle", "productivity", "entertainment"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

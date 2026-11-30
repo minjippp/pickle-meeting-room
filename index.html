@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>포차코 &amp; 키티 피클 회의실</title>
+<meta name="description" content="포차코와 헬로키티가 돌아다니는 아기자기한 피클 회의실. 친구 피클을 초대하고, 화이트보드에 안건을 적어 보세요." />
+<meta name="theme-color" content="#fff5f7" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="피클 회의실" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+<style>
+  :root {
+    --pink: #ff7aa2;
+    --pink-soft: #fff0f4;
+    --ink: #4a3b3b;
+    --line: #fde2e8;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--pink-soft);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  header {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 9px;
+    background: #ffffff;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand h1 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #34d399; flex-shrink: 0;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+  }
+  .head-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .chip-btn {
+    border: 1px solid #f5cdd9;
+    background: #fff7fa;
+    color: #b23d63;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 10px;
+    border-radius: 999px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .chip-btn:active { transform: scale(0.95); }
+
+  #stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+  }
+  canvas#room {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    border-radius: 20px;
+    background: #fffaf5;
+    border: 2px solid #f9dce4;
+    box-shadow: 0 10px 26px rgba(214, 118, 145, 0.15);
+    touch-action: manipulation;
+  }
+  .mode-pill {
+    position: absolute;
+    top: 16px;
+    left: 18px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #f7d6e0;
+    color: #7c6868;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 999px;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+  }
+
+  .dock {
+    flex-shrink: 0;
+    background: #ffffff;
+    border-top: 1.5px solid var(--line);
+    padding: 8px 10px calc(9px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .modes button, .talk button {
+    border: none;
+    font-family: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .modes button {
+    border-radius: 13px;
+    padding: 9px 2px;
+    font-size: 11.5px;
+    line-height: 1.25;
+    background: var(--pink-soft);
+    color: #5c4347;
+  }
+  .modes button:active { transform: scale(0.95); }
+  .modes button.active {
+    background: var(--pink);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(255, 122, 162, 0.35);
+  }
+  .talk { display: flex; gap: 5px; align-items: center; }
+  .talk .who {
+    flex-shrink: 0;
+    background: #f3f0ff;
+    color: #5b4b8a;
+    border-radius: 12px;
+    padding: 9px 9px;
+    font-size: 11.5px;
+    max-width: 96px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .talk input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 1.5px solid #f5d5df;
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #fffbfc;
+    outline: none;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .talk input:focus { border-color: var(--pink); }
+  .talk .send {
+    flex-shrink: 0;
+    background: var(--pink);
+    color: #fff;
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+  }
+
+  .sheet-back {
+    position: fixed;
+    inset: 0;
+    background: rgba(74, 59, 59, 0.35);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 20;
+  }
+  .sheet-back.open { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 22px 22px 0 0;
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 30px rgba(120, 80, 90, 0.18);
+    animation: up 0.22s ease;
+  }
+  @keyframes up { from { transform: translateY(28px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+  .sheet h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    letter-spacing: -0.3px;
+  }
+  .sheet .sub {
+    margin: 0 0 14px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #8a7474;
+  }
+  .sheet label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #7c6868;
+    margin: 12px 0 6px;
+  }
+  .sheet input[type="text"], .sheet textarea {
+    width: 100%;
+    border: 1.5px solid #f5d5df;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #fffbfc;
+    outline: none;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .sheet textarea { min-height: 104px; resize: vertical; line-height: 1.6; }
+  .sheet input:focus, .sheet textarea:focus { border-color: var(--pink); }
+  .picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .picker button {
+    border: 1.5px solid #f5d5df;
+    background: #fffbfc;
+    border-radius: 14px;
+    padding: 8px 2px 7px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    color: #6b5555;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .picker button .em { font-size: 19px; line-height: 1; }
+  .picker button.on {
+    border-color: var(--pink);
+    background: #ffeef4;
+    color: #b23d63;
+    box-shadow: 0 3px 10px rgba(255, 122, 162, 0.22);
+  }
+  .wide-btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 13px;
+    margin-top: 14px;
+    background: var(--pink);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .wide-btn:active { transform: scale(0.98); }
+  .wide-btn.ghost {
+    background: #fff4f8;
+    color: #b23d63;
+    border: 1.5px solid #f7d6e0;
+  }
+  .linkbox {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .linkbox input {
+    font-size: 11px !important;
+    color: #7c6868 !important;
+  }
+  .guest-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .guest-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #f7e2e8;
+    background: #fffafc;
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .guest-row .em { font-size: 16px; }
+  .guest-row .who-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .guest-row .tag {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #9a7b86;
+    background: #fdeef3;
+    border-radius: 999px;
+    padding: 2px 6px;
+  }
+  .guest-row .rm {
+    border: none;
+    background: #fff0f3;
+    color: #d1466d;
+    border-radius: 8px;
+    width: 24px; height: 24px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .note {
+    margin-top: 12px;
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: #a08a8a;
+    background: #fffafc;
+    border: 1px dashed #f3d9e2;
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(74, 59, 59, 0.92);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 14px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 40;
+    white-space: nowrap;
+    max-width: 86vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="live-dot"></span>
+    <h1>포차코 &amp; 키티 피클 회의실</h1>
+  </div>
+  <div class="head-actions">
+    <button class="chip-btn" id="btnBoard">📋 안건</button>
+    <button class="chip-btn" id="btnInvite">👥 초대</button>
+  </div>
+</header>
+
+<main id="stage">
+  <canvas id="room" aria-label="피클 회의실"></canvas>
+  <div class="mode-pill" id="modePill">🚶 자유 산책 중</div>
+</main>
+
+<section class="dock">
+  <div class="modes">
+    <button id="btnRoam" class="active" data-mode="roam">🚶<br />자유 산책</button>
+    <button id="btnMeet" data-mode="meeting">🪑<br />회의 시작</button>
+    <button id="btnTea" data-mode="tea">☕<br />티타임</button>
+    <button id="btnCheer">🎉<br />화이팅</button>
+  </div>
+  <div class="talk">
+    <button class="who" id="whoBtn">🐶 포차코</button>
+    <input type="text" id="talkInput" placeholder="캐릭터에게 할 말을 적어 보세요" maxlength="30" autocomplete="off" />
+    <button class="send" id="btnSay">말하기</button>
+  </div>
+</section>
+
+<!-- 입장 -->
+<div class="sheet-back" id="joinBack">
+  <div class="sheet">
+    <h2>회의실에 입장하기 🚪</h2>
+    <p class="sub">내 피클 이름과 캐릭터를 고르면 회의실로 들어가요. 포차코와 키티가 먼저 기다리고 있어요!</p>
+    <label for="joinName">내 이름</label>
+    <input type="text" id="joinName" placeholder="예: 민지" maxlength="10" autocomplete="off" />
+    <label>내 캐릭터</label>
+    <div class="picker" id="joinPicker"></div>
+    <button class="wide-btn" id="btnJoin">입장하기</button>
+  </div>
+</div>
+
+<!-- 안건 -->
+<div class="sheet-back" id="boardBack">
+  <div class="sheet">
+    <h2>화이트보드 안건 ✏️</h2>
+    <p class="sub">한 줄에 하나씩 적어 주세요. 최대 5줄까지 화이트보드에 바로 보여요.</p>
+    <textarea id="boardText" maxlength="240" placeholder="예: 이번 주 퍼블 일정 정리&#10;용치마 예약 결과 확인&#10;치이카와 굿즈 정리"></textarea>
+    <button class="wide-btn" id="btnBoardSave">화이트보드에 쓰기</button>
+    <button class="wide-btn ghost" id="btnBoardClear">안건 지우기</button>
+  </div>
+</div>
+
+<!-- 초대 -->
+<div class="sheet-back" id="inviteBack">
+  <div class="sheet">
+    <h2>친구 피클 초대하기 👥</h2>
+    <p class="sub">회의실에 함께 있을 피클을 추가하고, 링크를 보내면 친구도 같은 회의실로 들어와요.</p>
+
+    <div class="guest-list" id="guestList"></div>
+
+    <label for="friendName">친구 피클 이름</label>
+    <input type="text" id="friendName" placeholder="예: 은지" maxlength="10" autocomplete="off" />
+    <label>친구 캐릭터</label>
+    <div class="picker" id="friendPicker"></div>
+    <button class="wide-btn" id="btnAddFriend">친구 피클 추가하기</button>
+
+    <label>초대 링크</label>
+    <div class="linkbox">
+      <input type="text" id="shareLink" readonly />
+      <button class="chip-btn" id="btnCopy">복사</button>
+    </div>
+    <button class="wide-btn ghost" id="btnShare">카카오톡·문자로 보내기</button>
+    <p class="note">회의실은 각자 기기에서 움직여요. 이 링크에는 지금 모인 피클 목록과 화이트보드 안건이 담겨서, 링크를 연 친구에게도 같은 회의실이 펼쳐져요. (실시간 동시 접속은 아니에요)</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  window.__APP_ERRORS = [];
+  window.addEventListener('error', function (e) {
+    window.__APP_ERRORS.push(String(e.message || e.error || 'error'));
+  });
+
+  /* ---------------- 캐릭터 정의 ---------------- */
+  var CHARS = {
+    pochacco: { key: 'pochacco', name: '포차코', emoji: '🐶', body: '#ffffff', line: '#3b3232', outfit: '#ff5c5c', ear: 'floppy', blush: '#ff9db0' },
+    kitty:    { key: 'kitty',    name: '헬로키티', emoji: '🎀', body: '#ffffff', line: '#3b3232', outfit: '#ff70a6', ear: 'cat',    bow: '#ff3b5c', blush: '#ffb3c1' },
+    usagi:    { key: 'usagi',    name: '우사기', emoji: '🐰', body: '#fffdf3', line: '#3b3232', outfit: '#ffd43b', ear: 'long',   blush: '#ffc0cb' },
+    pickle:   { key: 'pickle',   name: '피크리', emoji: '🥒', body: '#a5d05f', line: '#4f6b2a', outfit: '#8bc34a', ear: 'sprout', blush: '#ff9f9f' },
+    chiikawa: { key: 'chiikawa', name: '치이카와', emoji: '🐹', body: '#ffffff', line: '#3b3232', outfit: '#ffd8e4', ear: 'round',  blush: '#ffb8c8' }
+  };
+  var CHAR_ORDER = ['pochacco', 'kitty', 'usagi', 'pickle', 'chiikawa'];
+
+  var LINES = {
+    pochacco: [
+      '안녕! 회의실에 놀러 왔어요 🐶',
+      '바나나 아이스크림 먹고 싶다!',
+      '민지 님 오늘도 화이팅! 💪',
+      '여긴 제가 정리해 둘게요 ✏️',
+      '잠깐 스트레칭 한 번 할까요?',
+      '산책 나가고 싶은 날씨예요~'
+    ],
+    kitty: [
+      '리본 예쁘게 잘 묶였죠? 🎀',
+      '따뜻한 사과파이 가져왔어요 🍎',
+      '다 같이 모여서 회의해요!',
+      '오늘 일정도 완벽하게 챙길게요 ✨',
+      '커피 한 잔 마시고 시작할까요? ☕',
+      '화이팅! 우리 잘하고 있어요 💖'
+    ],
+    usagi: [
+      '우사기 등장! 🐰',
+      '깡총깡총! 여기 앉을래요',
+      '뭔가 맛있는 냄새 나는데?',
+      '회의는 짧게, 간식은 길게!',
+      '힘내라 힘! 💫'
+    ],
+    pickle: [
+      '피클 회의실 개설 완료 🥒',
+      '안건은 제가 정리해 둘게요',
+      '다들 편하게 앉으세요!',
+      '오늘도 알뜰하게 화이팅 💚',
+      '할 일이 있으면 불러 주세요'
+    ],
+    chiikawa: [
+      '치이카와 왔어요 🐹',
+      '으앙… 무섭지 않아요',
+      '같이 있으면 즐거워요!',
+      '간식 시간인가요?',
+      '조금만 쉬었다 갈까요~'
+    ]
+  };
+
+  var ROOM_ID = 'pickle-room';
+
+  /* ---------------- 상태 ---------------- */
+  var state = {
+    mode: /** @type {'roam'|'meeting'|'tea'} */ ('roam'),
+    agenda: [
+      '이번 주 퍼블 일정 정리',
+      '포차코 & 키티 출근 완료',
+      '오늘도 즐겁게 화이팅!'
+    ],
+    occupants: [],
+    me: null,
+    speaker: 0
+  };
+
+  var actors = [];
+  var hearts = [];
+  var frame = 0;
+  var lastT = 0;
+
+  var canvas = document.getElementById('room');
+  var ctx = canvas.getContext('2d');
+  var W = 400;
+  var H = 560;
+
+  /* ---------------- 좌표 ---------------- */
+  var table = { x: 116, y: 234, w: 168, h: 96 };
+  var SEATS = [
+    { x: 152, y: 222, back: true },
+    { x: 248, y: 222, back: true },
+    { x: 152, y: 352, back: false },
+    { x: 248, y: 352, back: false }
+  ];
+  var TEA_SPOTS = [
+    { x: 322, y: 178 },
+    { x: 292, y: 190 },
+    { x: 200, y: 150 },
+    { x: 240, y: 190 },
+    { x: 170, y: 175 }
+  ];
+  var FLOOR = { top: 186, bottom: 524, left: 42, right: 358 };
+
+  /* ---------------- 저장/복원 ---------------- */
+  var STORE_KEY = 'pickle-meeting-room-v1';
+
+  function safeParse(text) {
+    try { return JSON.parse(text); } catch (e) { return null; }
+  }
+
+  function loadSaved() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { raw = null; }
+    return raw ? safeParse(raw) : null;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        agenda: state.agenda.slice(0, 5),
+        occupants: state.occupants.map(function (o) { return { name: o.name, char: o.char, me: o.me, host: o.host }; }),
+        mode: state.mode,
+        meName: state.me ? state.me.name : null
+      }));
+    } catch (e) { /* 저장 공간이 없어도 동작에는 문제 없음 */ }
+  }
+
+  /* ---------------- 링크 공유 ---------------- */
+  function b64encode(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function b64decode(str) {
+    var s = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function shareURL() {
+    var payload = {
+      r: ROOM_ID,
+      g: state.occupants.map(function (o) { return { n: o.name, c: o.char }; }),
+      a: state.agenda
+    };
+    var base = location.origin + location.pathname;
+    return base + '?d=' + b64encode(JSON.stringify(payload));
+  }
+
+  /* ---------------- 토스트 ---------------- */
+  var toastTimer = 0;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------------- 입장 ---------------- */
+  function makeOccupant(name, char, isMe, host) {
+    return { name: name, char: char, me: !!isMe, host: !!host };
+  }
+
+  function defaultOccupants() {
+    return [
+      makeOccupant('포차코', 'pochacco', false, true),
+      makeOccupant('키티', 'kitty', false, true)
+    ];
+  }
+
+  function applyShareParam() {
+    var params = new URLSearchParams(location.search);
+    var d = params.get('d');
+    if (d) {
+      var json = null;
+      try { json = JSON.parse(b64decode(d)); } catch (e) { json = null; }
+      if (json) {
+        if (Array.isArray(json.a)) {
+          state.agenda = json.a.slice(0, 5).map(function (line) { return String(line).slice(0, 60); });
+        }
+        if (Array.isArray(json.g) && json.g.length) {
+          state.occupants = json.g.slice(0, 8).map(function (g) {
+            var c = CHARS[g.c] ? g.c : 'pochacco';
+            return makeOccupant(String(g.n || '친구').slice(0, 10), c, false, false);
+          });
+        }
+      }
+    }
+    var guest = params.get('guest');
+    var char = params.get('char');
+    if (guest) {
+      state.pendingJoin = { name: String(guest).slice(0, 10), char: CHARS[char] ? char : 'pochacco' };
+    }
+  }
+
+  function enterRoom(name, char) {
+    state.me = makeOccupant(name, char, true, false);
+    // 같은 이름이 이미 있으면 교체
+    state.occupants = state.occupants.filter(function (o) { return o.name !== name; });
+    state.occupants.push(state.me);
+    state.speaker = state.occupants.length - 1;
+    buildActors();
+    save();
+    updateWhoBtn();
+  }
+
+  function buildActors() {
+    actors = state.occupants.map(function (o, i) {
+      var spawn = spawnPoint(i);
+      return {
+        occ: o,
+        char: o.char,
+        name: o.name,
+        x: spawn.x,
+        y: spawn.y,
+        tx: spawn.x,
+        ty: spawn.y,
+        speed: 0.9 + Math.random() * 0.4,
+        dir: 1,
+        walking: false,
+        sitting: false,
+        bounce: Math.random() * 6,
+        jump: 0,
+        speech: '',
+        speechTimer: 0,
+        waitTimer: 30 + Math.floor(Math.random() * 80),
+        phase: Math.random() * 6
+      };
+    });
+  }
+
+  function spawnPoint(i) {
+    var spots = [
+      { x: 110, y: 400 },
+      { x: 292, y: 405 },
+      { x: 200, y: 455 },
+      { x: 90, y: 300 },
+      { x: 320, y: 330 },
+      { x: 250, y: 480 }
+    ];
+    return spots[i % spots.length];
+  }
+
+  function actorOf(occ) {
+    for (var i = 0; i < actors.length; i++) {
+      if (actors[i].occ === occ) return actors[i];
+    }
+    return null;
+  }
+
+  function myActor() {
+    for (var i = 0; i < actors.length; i++) {
+      if (actors[i].occ.me) return actors[i];
+    }
+    return actors[0] || null;
+  }
+
+  /* ---------------- 모드 ---------------- */
+  var pill = document.getElementById('modePill');
+
+  function setMode(mode) {
+    state.mode = mode;
+    document.getElementById('btnRoam').classList.toggle('active', mode === 'roam');
+    document.getElementById('btnMeet').classList.toggle('active', mode === 'meeting');
+    document.getElementById('btnTea').classList.toggle('active', mode === 'tea');
+
+    if (mode === 'roam') {
+      pill.textContent = '🚶 자유 산책 중';
+      actors.forEach(function (a) {
+        a.sitting = false;
+        pickRandomTarget(a);
+        a.waitTimer = 60 + Math.floor(Math.random() * 100);
+      });
+    } else if (mode === 'meeting') {
+      pill.textContent = '🪑 회의 진행 중';
+      actors.forEach(function (a, i) {
+        a.sitting = false;
+        if (i < SEATS.length) {
+          a.sitIndex = i;
+          a.tx = SEATS[i].x;
+          a.ty = SEATS[i].y;
+        } else {
+          a.sitIndex = -1;
+          a.tx = 152 + (i - SEATS.length) * 96;
+          a.ty = 405;
+        }
+      });
+      say(actors[0], '자, 회의 시작할게요! 📋', 190);
+      if (actors[1]) say(actors[1], '노트북 켰어요~ 💻', 190);
+    } else {
+      pill.textContent = '☕ 티타임 중';
+      actors.forEach(function (a, i) {
+        a.sitting = false;
+        var spot = TEA_SPOTS[i % TEA_SPOTS.length];
+        a.tx = spot.x;
+        a.ty = spot.y;
+      });
+      say(actors[0], '커피 타임 최고다~ ☕', 190);
+      if (actors[1]) say(actors[1], '달콤한 간식도 있어요 🍓', 190);
+    }
+    save();
+  }
+
+  function cheerUp() {
+    actors.forEach(function (a, i) {
+      a.jump = 16;
+      spawnHearts(a.x, a.y - 54, 4);
+      window.setTimeout(function () { a.jump = 14; }, 160 + i * 70);
+    });
+    if (actors[0]) say(actors[0], '오늘도 최고예요! 짝짝짝 👏', 170);
+    if (actors[1]) say(actors[1], '화이팅 화이팅!! 💖✨', 170);
+  }
+
+  function say(actor, text, duration) {
+    if (!actor) return;
+    actor.speech = text;
+    actor.speechTimer = duration || 170;
+    actor.jump = Math.max(actor.jump, 8);
+  }
+
+  function spawnHearts(x, y, count) {
+    var n = count || 3;
+    for (var i = 0; i < n; i++) {
+      hearts.push({
+        x: x + (Math.random() - 0.5) * 26,
+        y: y + (Math.random() - 0.5) * 10,
+        vy: -0.5 - Math.random() * 0.5,
+        life: 50 + Math.random() * 20,
+        size: 8 + Math.random() * 5
+      });
+    }
+  }
+
+  function isInsideTable(x, y) {
+    var pad = 26;
+    return x > table.x - pad && x < table.x + table.w + pad && y > table.y - pad && y < table.y + table.h + pad;
+  }
+
+  function pickRandomTarget(a) {
+    for (var t = 0; t < 24; t++) {
+      var rx = FLOOR.left + Math.random() * (FLOOR.right - FLOOR.left);
+      var ry = FLOOR.top + Math.random() * (FLOOR.bottom - FLOOR.top);
+      if (!isInsideTable(rx, ry)) {
+        a.tx = rx;
+        a.ty = ry;
+        return;
+      }
+    }
+    a.tx = 200;
+    a.ty = 450;
+  }
+
+  /* ---------------- 말걸기 UI ---------------- */
+  var whoBtn = document.getElementById('whoBtn');
+
+  function updateWhoBtn() {
+    var occ = state.occupants[state.speaker];
+    if (!occ) { whoBtn.textContent = '—'; return; }
+    var def = CHARS[occ.char] || CHARS.pochacco;
+    whoBtn.textContent = def.emoji + ' ' + occ.name;
+  }
+
+  function cycleSpeaker() {
+    if (!state.occupants.length) return;
+    state.speaker = (state.speaker + 1) % state.occupants.length;
+    updateWhoBtn();
+  }
+
+  function sendSpeech() {
+    var input = document.getElementById('talkInput');
+    var text = input.value.trim();
+    if (!text) return;
+    var occ = state.occupants[state.speaker];
+    var a = occ ? actorOf(occ) : myActor();
+    if (!a) return;
+    say(a, text, 260);
+    spawnHearts(a.x, a.y - 52, 3);
+    input.value = '';
+  }
+
+  /* ---------------- 캔버스 크기 ---------------- */
+  function resizeCanvas() {
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', function () { setTimeout(resizeCanvas, 180); });
+
+  /* ---------------- 그리기 도구 ---------------- */
+  function roundRect(x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  /* ---------------- 회의실 배경 ---------------- */
+  function drawRoom() {
+    // 바닥
+    ctx.fillStyle = '#fdf3e7';
+    ctx.fillRect(0, 148, W, H - 148);
+    ctx.strokeStyle = '#f4e2cf';
+    ctx.lineWidth = 1;
+    for (var y = 168; y < H; y += 32) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+    // 바닥 나뭇결 세로선
+    ctx.strokeStyle = 'rgba(233, 208, 182, 0.55)';
+    for (var fy = 168; fy < H; fy += 32) {
+      for (var fx = (fy / 32) % 2 === 0 ? 40 : 90; fx < W; fx += 120) {
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx, fy + 30);
+        ctx.stroke();
+      }
+    }
+
+    // 벽
+    ctx.fillStyle = '#fff9f3';
+    ctx.fillRect(0, 0, W, 148);
+    ctx.fillStyle = '#f7e6d8';
+    ctx.fillRect(0, 144, W, 5);
+
+    // 벽지 도트
+    ctx.fillStyle = 'rgba(255, 214, 228, 0.55)';
+    for (var dx = 14; dx < W; dx += 26) {
+      for (var dy = 12; dy < 140; dy += 26) {
+        ctx.beginPath();
+        ctx.arc(dx, dy, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    drawWindow(24, 22);
+    drawWhiteboard(150, 16, 152, 96);
+    drawCoffeeCorner(316, 60);
+    drawClock(120, 44);
+    drawPlant(44, 516);
+    drawCabinet(300, 500);
+    drawRug();
+  }
+
+  function drawWindow(x, y) {
+    var w = 92;
+    var h = 96;
+    ctx.fillStyle = '#cdeeff';
+    roundRect(x, y, w, h, 10);
+    ctx.fill();
+
+    // 하늘 그라데이션 느낌
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    roundRect(x + 3, y + 3, w - 6, 40, 8);
+    ctx.fill();
+
+    // 구름
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(x + 26, y + 34, 9, 0, Math.PI * 2);
+    ctx.arc(x + 37, y + 30, 11, 0, Math.PI * 2);
+    ctx.arc(x + 48, y + 35, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 나무
+    ctx.fillStyle = '#a7d8a0';
+    ctx.beginPath();
+    ctx.arc(x + 62, y + 74, 12, 0, Math.PI * 2);
+    ctx.arc(x + 74, y + 78, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8ec98c';
+    ctx.beginPath();
+    ctx.arc(x + 66, y + 80, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 창틀
+    ctx.strokeStyle = '#e6c5a8';
+    ctx.lineWidth = 4;
+    roundRect(x, y, w, h, 10);
+    ctx.stroke();
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x + w / 2, y);
+    ctx.lineTo(x + w / 2, y + h);
+    ctx.moveTo(x, y + h * 0.52);
+    ctx.lineTo(x + w, y + h * 0.52);
+    ctx.stroke();
+
+    // 창턱 + 화분
+    ctx.fillStyle = '#e9cfb4';
+    roundRect(x - 6, y + h, w + 12, 7, 4);
+    ctx.fill();
+    ctx.fillStyle = '#f5b8c8';
+    roundRect(x + 12, y + h - 12, 13, 12, 3);
+    ctx.fill();
+    ctx.fillStyle = '#8bc34a';
+    ctx.beginPath();
+    ctx.arc(x + 15, y + h - 15, 4, 0, Math.PI * 2);
+    ctx.arc(x + 22, y + h - 17, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawWhiteboard(x, y, w, h) {
+    // 그림자
+    ctx.fillStyle = 'rgba(120, 90, 70, 0.1)';
+    roundRect(x + 2, y + 4, w, h, 8);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    roundRect(x, y, w, h, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#d9bda6';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // 상단 핀
+    ctx.fillStyle = '#ffb3c7';
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + 1.5, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#5c4b4b';
+    ctx.font = 'bold 9.5px -apple-system, sans-serif';
+    ctx.fillText('오늘의 안건', x + 8, y + 16);
+
+    ctx.strokeStyle = '#ffd6e2';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x + 8, y + 20);
+    ctx.lineTo(x + w - 8, y + 20);
+    ctx.stroke();
+
+    var colors = ['#e8608b', '#5a86c9', '#4f9d68', '#c98a2e', '#8a6fc0'];
+    var maxLines = Math.min(state.agenda.length, 5);
+    for (var i = 0; i < maxLines; i++) {
+      var lineY = y + 33 + i * 13.5;
+      var text = state.agenda[i];
+      var clipped = clipText(text, w - 24, '9px -apple-system, sans-serif');
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.beginPath();
+      ctx.arc(x + 11, lineY - 3, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '9px -apple-system, sans-serif';
+      ctx.fillText(clipped, x + 17, lineY);
+    }
+    if (maxLines === 0) {
+      ctx.fillStyle = '#c9b6b6';
+      ctx.font = '9px -apple-system, sans-serif';
+      ctx.fillText('안건을 적어 보세요 ✏️', x + 14, y + 40);
+    }
+
+    // 트레이
+    ctx.fillStyle = '#e9cfb4';
+    roundRect(x + 10, y + h + 1, w - 20, 5, 2.5);
+    ctx.fill();
+    ctx.fillStyle = '#ff7aa2';
+    ctx.fillRect(x + 18, y + h - 1, 13, 3);
+    ctx.fillStyle = '#6c9fd5';
+    ctx.fillRect(x + 35, y + h - 1, 13, 3);
+  }
+
+  function drawClock(cx, cy) {
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e0bfa5';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.strokeStyle = '#b09a8a';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + 0.5, cy - 7);
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + 5, cy + 2);
+    ctx.stroke();
+    ctx.fillStyle = '#e0bfa5';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawCoffeeCorner(x, y) {
+    // 선반
+    ctx.fillStyle = '#e2b892';
+    roundRect(x - 12, y + 52, 84, 7, 3);
+    ctx.fill();
+    ctx.fillStyle = '#d3a179';
+    roundRect(x - 12, y + 90, 84, 7, 3);
+    ctx.fill();
+
+    // 커피 머신
+    ctx.fillStyle = '#ff8fab';
+    roundRect(x - 4, y, 30, 34, 6);
+    ctx.fill();
+    ctx.fillStyle = '#ffe3ec';
+    roundRect(x + 2, y + 5, 18, 10, 3);
+    ctx.fill();
+    ctx.fillStyle = '#4a3b3b';
+    roundRect(x + 5, y + 20, 12, 10, 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    roundRect(x + 7, y + 30, 8, 8, 2);
+    ctx.fill();
+
+    // 머그컵들
+    var mugColors = ['#ffd6e4', '#cfe6ff', '#dff5d8'];
+    for (var i = 0; i < 3; i++) {
+      ctx.fillStyle = mugColors[i];
+      roundRect(x + 34 + i * 11, y + 40, 9, 11, 3);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(120, 90, 90, 0.18)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // 선반 위 소품
+    ctx.fillStyle = '#ffd43b';
+    roundRect(x + 40, y + 24, 12, 14, 3);
+    ctx.fill();
+    ctx.fillStyle = '#a5d05f';
+    ctx.beginPath();
+    ctx.arc(x + 60, y + 34, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawPlant(x, y) {
+    ctx.fillStyle = 'rgba(120, 90, 70, 0.12)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 20, 20, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#8bc34a';
+    ctx.beginPath();
+    ctx.ellipse(x - 11, y - 14, 9, 15, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(x + 11, y - 16, 9, 16, 0.5, 0, Math.PI * 2);
+    ctx.ellipse(x, y - 26, 9, 17, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#7cb342';
+    ctx.beginPath();
+    ctx.ellipse(x - 4, y - 20, 6, 12, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#d48c6a';
+    roundRect(x - 14, y - 2, 28, 22, 6);
+    ctx.fill();
+    ctx.fillStyle = '#c07a58';
+    roundRect(x - 16, y - 4, 32, 7, 4);
+    ctx.fill();
+  }
+
+  function drawCabinet(x, y) {
+    ctx.fillStyle = '#e7c3a0';
+    roundRect(x, y, 84, 44, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#d3a179';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(211, 161, 121, 0.7)';
+    ctx.beginPath();
+    ctx.moveTo(x + 42, y + 4);
+    ctx.lineTo(x + 42, y + 40);
+    ctx.stroke();
+    ctx.fillStyle = '#c99a72';
+    ctx.beginPath();
+    ctx.arc(x + 36, y + 22, 2, 0, Math.PI * 2);
+    ctx.arc(x + 48, y + 22, 2, 0, Math.PI * 2);
+    ctx.fill();
+    // 책
+    ctx.fillStyle = '#ffb3c7';
+    ctx.fillRect(x + 6, y - 10, 8, 12);
+    ctx.fillStyle = '#9ecbe8';
+    ctx.fillRect(x + 15, y - 13, 7, 15);
+    ctx.fillStyle = '#ffd97a';
+    ctx.fillRect(x + 23, y - 9, 8, 11);
+  }
+
+  function drawRug() {
+    ctx.fillStyle = '#ffeaf0';
+    ctx.beginPath();
+    ctx.ellipse(200, 300, 132, 88, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd1df';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 209, 223, 0.8)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(200, 300, 116, 74, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  /* ---------------- 테이블 ---------------- */
+  function drawChair(x, y, color) {
+    ctx.fillStyle = 'rgba(120, 90, 70, 0.1)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 12, 15, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = color;
+    roundRect(x - 14, y - 9, 28, 19, 8);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(200, 130, 150, 0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+    roundRect(x - 9, y - 5, 18, 6, 3);
+    ctx.fill();
+  }
+
+  function drawTable() {
+    // 그림자
+    ctx.fillStyle = 'rgba(130, 85, 60, 0.14)';
+    roundRect(table.x + 2, table.y + 9, table.w, table.h, 26);
+    ctx.fill();
+
+    // 상판
+    ctx.fillStyle = '#e8be96';
+    roundRect(table.x, table.y, table.w, table.h, 26);
+    ctx.fill();
+    ctx.strokeStyle = '#cfa074';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // 나무결
+    ctx.strokeStyle = 'rgba(207, 160, 116, 0.5)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(table.x + 22, table.y + 26);
+    ctx.lineTo(table.x + table.w - 22, table.y + 26);
+    ctx.moveTo(table.x + 30, table.y + 70);
+    ctx.lineTo(table.x + table.w - 30, table.y + 70);
+    ctx.stroke();
+
+    // 노트북 2대
+    var on = state.mode === 'meeting';
+    drawLaptop(table.x + 26, table.y + 22, on ? '#a5f3fc' : '#e2e8f0');
+    drawLaptop(table.x + table.w - 56, table.y + 22, on ? '#fde68a' : '#e2e8f0');
+
+    // 가운데 간식 접시
+    ctx.fillStyle = '#ffccd5';
+    ctx.beginPath();
+    ctx.arc(table.x + table.w / 2, table.y + 62, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff5f7';
+    ctx.beginPath();
+    ctx.arc(table.x + table.w / 2, table.y + 62, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ff7aa2';
+    ctx.beginPath();
+    ctx.arc(table.x + table.w / 2 - 3, table.y + 60, 2.6, 0, Math.PI * 2);
+    ctx.arc(table.x + table.w / 2 + 4, table.y + 63, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8bc34a';
+    ctx.beginPath();
+    ctx.arc(table.x + table.w / 2, table.y + 56, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 컵
+    ctx.fillStyle = '#ffffff';
+    roundRect(table.x + 14, table.y + 68, 11, 13, 3);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120, 90, 90, 0.2)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#f5b8c8';
+    roundRect(table.x + table.w - 25, table.y + 68, 11, 13, 3);
+    ctx.fill();
+    ctx.stroke();
+
+  }
+
+  function drawLaptop(x, y, screenColor) {
+    ctx.fillStyle = '#f7f7f7';
+    roundRect(x, y, 30, 6, 3);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    roundRect(x + 3, y - 18, 24, 19, 3);
+    ctx.fill();
+    ctx.fillStyle = screenColor;
+    roundRect(x + 5, y - 16, 20, 14, 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120, 120, 120, 0.25)';
+    ctx.lineWidth = 1;
+    roundRect(x + 3, y - 18, 24, 19, 3);
+    ctx.stroke();
+  }
+
+  /* ---------------- 캐릭터 ---------------- */
+  function drawActor(a) {
+    var def = CHARS[a.char] || CHARS.pochacco;
+    var bob = a.walking ? Math.abs(Math.sin(a.bounce)) * 3.6 : Math.sin((frame * 0.055) + a.phase) * 1.2;
+    var y = a.y - bob - a.jump;
+    var x = a.x;
+    var sitting = a.sitting;
+
+    // 그림자
+    ctx.fillStyle = 'rgba(90, 60, 50, 0.12)';
+    ctx.beginPath();
+    ctx.ellipse(x, a.y + 3, 15, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    var step = a.walking ? Math.sin(a.bounce) * 3.4 : 0;
+    var footY = sitting ? y - 2 : y;
+
+    // 발
+    ctx.fillStyle = def.body;
+    ctx.strokeStyle = def.line;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(x - 6.5, footY + (sitting ? 0 : step * 0.5), 5, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(x + 6.5, footY + (sitting ? 0 : -step * 0.5), 5, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 몸통
+    ctx.fillStyle = def.outfit;
+    roundRect(x - 11, y - 23, 22, 19, 8);
+    ctx.fill();
+    ctx.strokeStyle = def.line;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // 팔
+    ctx.fillStyle = def.body;
+    ctx.strokeStyle = def.line;
+    ctx.lineWidth = 1.6;
+    var armY = y - 16 + (a.walking ? Math.sin(a.bounce) * 1.5 : 0);
+    ctx.beginPath();
+    ctx.arc(x - 12, armY, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x + 12, armY, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    var headY = y - 38;
+    var earWiggle = a.walking ? Math.sin(a.bounce) * 0.1 : Math.sin(frame * 0.04 + a.phase) * 0.05;
+
+    drawEars(def, x, headY, earWiggle);
+
+    // 얼굴
+    ctx.fillStyle = def.body;
+    ctx.strokeStyle = def.line;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(x, headY, 18.5, 15.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 눈
+    ctx.fillStyle = '#2d2626';
+    if (a.char === 'usagi') {
+      // 우사기는 살짝 감은 눈
+      ctx.strokeStyle = '#2d2626';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x - 7, headY - 1, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.arc(x + 7, headY - 1, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(x - 6.6, headY - 1.5, 2.1, 0, Math.PI * 2);
+      ctx.arc(x + 6.6, headY - 1.5, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      // 반짝이
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath();
+      ctx.arc(x - 7.2, headY - 2.4, 0.7, 0, Math.PI * 2);
+      ctx.arc(x + 6, headY - 2.4, 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 코
+    ctx.fillStyle = def.ear === 'sprout' ? '#4f6b2a' : (a.char === 'kitty' ? '#ffd43b' : '#3b3232');
+    ctx.beginPath();
+    ctx.ellipse(x, headY + 3, 2.6, 1.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 입
+    if (a.speechTimer > 0) {
+      ctx.fillStyle = '#c9526b';
+      ctx.beginPath();
+      ctx.ellipse(x, headY + 7.2, 2.6, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = '#3b3232';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.arc(x - 1.6, headY + 5.6, 1.8, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.arc(x + 1.6, headY + 5.6, 1.8, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+    }
+
+    // 볼
+    ctx.fillStyle = def.blush;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.ellipse(x - 12, headY + 4, 3.4, 2, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 12, headY + 4, 3.4, 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // 수염
+    if (a.char === 'kitty' || a.char === 'chiikawa') {
+      ctx.strokeStyle = 'rgba(59, 50, 50, 0.75)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(x - 16, headY - 1); ctx.lineTo(x - 23, headY - 2.4);
+      ctx.moveTo(x - 16, headY + 2); ctx.lineTo(x - 23.5, headY + 2);
+      ctx.moveTo(x + 16, headY - 1); ctx.lineTo(x + 23, headY - 2.4);
+      ctx.moveTo(x + 16, headY + 2); ctx.lineTo(x + 23.5, headY + 2);
+      ctx.stroke();
+    }
+
+    if (def.bow) drawBow(def.bow, x + 11, headY - 15);
+
+    drawNameTag(a, x, y);
+  }
+
+  function drawEars(def, x, headY, wiggle) {
+    if (def.ear === 'floppy') {
+      ctx.fillStyle = '#2d2626';
+      ctx.save();
+      ctx.translate(x - 15, headY - 8);
+      ctx.rotate(-0.5 + wiggle);
+      ctx.beginPath();
+      ctx.ellipse(0, 8, 6, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(x + 15, headY - 8);
+      ctx.rotate(0.5 - wiggle);
+      ctx.beginPath();
+      ctx.ellipse(0, 8, 6, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (def.ear === 'cat') {
+      ctx.fillStyle = def.body;
+      ctx.strokeStyle = def.line;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x - 16, headY - 8);
+      ctx.lineTo(x - 13, headY - 22);
+      ctx.lineTo(x - 3, headY - 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x + 16, headY - 8);
+      ctx.lineTo(x + 13, headY - 22);
+      ctx.lineTo(x + 3, headY - 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (def.ear === 'long') {
+      ctx.strokeStyle = def.line;
+      ctx.lineWidth = 1.8;
+      ctx.save();
+      ctx.translate(x - 8, headY - 12);
+      ctx.rotate(-0.22 + wiggle);
+      ctx.fillStyle = def.body;
+      roundRect(-4, -22, 8, 24, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffc2cf';
+      roundRect(-1.6, -19, 3.2, 16, 1.6);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(x + 8, headY - 12);
+      ctx.rotate(0.22 - wiggle);
+      ctx.fillStyle = def.body;
+      roundRect(-4, -22, 8, 24, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffc2cf';
+      roundRect(-1.6, -19, 3.2, 16, 1.6);
+      ctx.fill();
+      ctx.restore();
+    } else if (def.ear === 'sprout') {
+      // 피클: 머리 위 새싹
+      ctx.strokeStyle = '#5d8a35';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, headY - 15);
+      ctx.lineTo(x, headY - 21);
+      ctx.stroke();
+      ctx.fillStyle = '#7cb342';
+      ctx.beginPath();
+      ctx.ellipse(x - 4, headY - 22, 4, 2.4, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(x + 4, headY - 23, 4, 2.4, 0.6, 0, Math.PI * 2);
+      ctx.fill();
+      // 피클 돌기
+      ctx.fillStyle = 'rgba(90, 130, 50, 0.35)';
+      ctx.beginPath();
+      ctx.arc(x - 10, headY - 8, 1.6, 0, Math.PI * 2);
+      ctx.arc(x + 9, headY - 10, 1.4, 0, Math.PI * 2);
+      ctx.arc(x - 2, headY - 12, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // 동글 귀
+      ctx.fillStyle = def.body;
+      ctx.strokeStyle = def.line;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(x - 12, headY - 13, 6.5, 5, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(x + 12, headY - 13, 6.5, 5, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function drawBow(color, x, y) {
+    ctx.fillStyle = color;
+    ctx.strokeStyle = 'rgba(120, 30, 50, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(x - 4, y, 5, 3.6, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(x + 4, y + 1, 5, 3.6, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y + 0.5, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function drawNameTag(a, x, y) {
+    if (a.speechTimer > 0) return;
+    var label = a.name;
+    ctx.font = 'bold 8.5px -apple-system, sans-serif';
+    var tw = ctx.measureText(label).width;
+    var bw = tw + 12;
+    var bx = x - bw / 2;
+    var by = y - 68;
+    ctx.fillStyle = a.occ.me ? 'rgba(255, 122, 162, 0.92)' : 'rgba(255, 255, 255, 0.88)';
+    roundRect(bx, by, bw, 14, 7);
+    ctx.fill();
+    if (!a.occ.me) {
+      ctx.strokeStyle = 'rgba(240, 200, 214, 0.9)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.fillStyle = a.occ.me ? '#ffffff' : '#7a6464';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, by + 7.4);
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function wrapText(text, maxWidth, font) {
+    ctx.font = font;
+    var words = String(text).split(' ');
+    var lines = [];
+    var current = '';
+    for (var i = 0; i < words.length; i++) {
+      var trial = current ? current + ' ' + words[i] : words[i];
+      if (ctx.measureText(trial).width > maxWidth && current) {
+        lines.push(current);
+        current = words[i];
+      } else {
+        current = trial;
+      }
+    }
+    if (current) lines.push(current);
+    // 단어가 없어도 너무 길면 잘라내기
+    return lines.slice(0, 3);
+  }
+
+  function clipText(text, maxWidth, font) {
+    ctx.font = font;
+    var s = String(text);
+    if (ctx.measureText(s).width <= maxWidth) return s;
+    var out = s;
+    while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) {
+      out = out.slice(0, -1);
+    }
+    return out + '…';
+  }
+
+  function drawSpeechBubble(a) {
+    if (!a.speech || a.speechTimer <= 0) return;
+    var font = 'bold 10.5px -apple-system, sans-serif';
+    var lines = wrapText(a.speech, 168, font);
+    ctx.font = font;
+    var widest = 0;
+    for (var i = 0; i < lines.length; i++) {
+      widest = Math.max(widest, ctx.measureText(lines[i]).width);
+    }
+    var bw = Math.min(Math.max(widest + 20, 56), 190);
+    var bh = 12 + lines.length * 13;
+    var bx = Math.max(8, Math.min(W - bw - 8, a.x - bw / 2));
+    var by = a.y - 80 - a.jump - (lines.length - 1) * 6;
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+    roundRect(bx, by, bw, bh, 11);
+    ctx.fill();
+    ctx.strokeStyle = '#f4b6c8';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 꼬리
+    var tipX = Math.max(bx + 12, Math.min(bx + bw - 12, a.x));
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+    ctx.beginPath();
+    ctx.moveTo(tipX - 5, by + bh - 0.5);
+    ctx.lineTo(tipX, by + bh + 6);
+    ctx.lineTo(tipX + 5, by + bh - 0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#f4b6c8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(tipX - 5, by + bh);
+    ctx.lineTo(tipX, by + bh + 6);
+    ctx.lineTo(tipX + 5, by + bh);
+    ctx.stroke();
+
+    ctx.fillStyle = '#4a3b3b';
+    ctx.textAlign = 'center';
+    for (var j = 0; j < lines.length; j++) {
+      ctx.fillText(lines[j], bx + bw / 2, by + 17 + j * 13);
+    }
+  }
+
+  /* ---------------- 업데이트 ---------------- */
+  function update(dt) {
+    frame++;
+    var speedScale = Math.min(dt / 16.7, 2.2);
+
+    for (var i = 0; i < actors.length; i++) {
+      var a = actors[i];
+      if (a.jump > 0) a.jump = Math.max(0, a.jump - 0.9 * speedScale);
+      if (a.speechTimer > 0) a.speechTimer -= speedScale;
+
+      var dx = a.tx - a.x;
+      var dy = a.ty - a.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist > 2) {
+        a.walking = true;
+        a.sitting = false;
+        var stepLen = a.speed * speedScale;
+        a.x += (dx / dist) * stepLen;
+        a.y += (dy / dist) * stepLen;
+        a.bounce += 0.22 * speedScale;
+        if (Math.abs(dx) > 0.4) a.dir = dx > 0 ? 1 : -1;
+      } else {
+        a.walking = false;
+        if (state.mode === 'meeting' && typeof a.sitIndex === 'number' && a.sitIndex >= 0) {
+          a.sitting = true;
+        } else if (state.mode === 'roam') {
+          a.waitTimer -= speedScale;
+          if (a.waitTimer <= 0) {
+            pickRandomTarget(a);
+            a.waitTimer = 90 + Math.floor(Math.random() * 130);
+            if (Math.random() < 0.4 && a.speechTimer <= 0) {
+              var pool = LINES[a.char] || LINES.pochacco;
+              say(a, pool[Math.floor(Math.random() * pool.length)], 160);
+            }
+          }
+        }
+      }
+    }
+
+    // 회의 중 잡담
+    if (state.mode === 'meeting' && frame % 300 === 0 && actors.length) {
+      var r = actors[Math.floor(Math.random() * actors.length)];
+      if (r && r.speechTimer <= 0) {
+        var pool2 = LINES[r.char] || LINES.pochacco;
+        say(r, pool2[Math.floor(Math.random() * pool2.length)], 170);
+      }
+    }
+
+    for (var k = hearts.length - 1; k >= 0; k--) {
+      hearts[k].y += hearts[k].vy * speedScale;
+      hearts[k].life -= speedScale;
+      if (hearts[k].life <= 0) hearts.splice(k, 1);
+    }
+  }
+
+  /* ---------------- 렌더 ---------------- */
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    drawRoom();
+
+    var drawables = [];
+    drawables.push({ y: SEATS[0].y, fn: function () { drawChair(SEATS[0].x, SEATS[0].y, '#ffd6e4'); } });
+    drawables.push({ y: SEATS[1].y, fn: function () { drawChair(SEATS[1].x, SEATS[1].y, '#d6ebff'); } });
+    drawables.push({ y: table.y + table.h * 0.55, fn: drawTable });
+    drawables.push({ y: SEATS[2].y, fn: function () { drawChair(SEATS[2].x, SEATS[2].y, '#ffe8cc'); } });
+    drawables.push({ y: SEATS[3].y, fn: function () { drawChair(SEATS[3].x, SEATS[3].y, '#e6fcf5'); } });
+    for (var i = 0; i < actors.length; i++) {
+      (function (a) {
+        var depth = a.sitting && typeof a.sitIndex === 'number' && a.sitIndex >= 0
+          ? (a.sitIndex < 2 ? table.y - 6 : a.y)
+          : a.y;
+        drawables.push({ y: depth, fn: function () { drawActor(a); } });
+      })(actors[i]);
+    }
+    drawables.sort(function (a, b) { return a.y - b.y; });
+    for (var d = 0; d < drawables.length; d++) drawables[d].fn();
+
+    for (var j = 0; j < actors.length; j++) drawSpeechBubble(actors[j]);
+
+    for (var h = 0; h < hearts.length; h++) {
+      var heart = hearts[h];
+      ctx.globalAlpha = Math.max(0, Math.min(1, heart.life / 25));
+      ctx.font = heart.size + 'px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('💖', heart.x, heart.y);
+      ctx.globalAlpha = 1;
+    }
+    ctx.textAlign = 'left';
+  }
+
+  function loop(t) {
+    var dt = lastT ? t - lastT : 16.7;
+    lastT = t;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------------- 캔버스 입력 ---------------- */
+  function canvasPos(evt) {
+    var rect = canvas.getBoundingClientRect();
+    var cx = evt.clientX - rect.left;
+    var cy = evt.clientY - rect.top;
+    return { x: (cx / rect.width) * W, y: (cy / rect.height) * H };
+  }
+
+  canvas.addEventListener('pointerdown', function (evt) {
+    var p = canvasPos(evt);
+    var my = myActor();
+
+    // 캐릭터 터치
+    for (var i = actors.length - 1; i >= 0; i--) {
+      var a = actors[i];
+      var headY = a.y - 38;
+      if (Math.abs(p.x - a.x) < 26 && p.y > headY - 20 && p.y < a.y + 10) {
+        a.jump = 15;
+        spawnHearts(a.x, a.y - 54, 4);
+        var pool = LINES[a.char] || LINES.pochacco;
+        say(a, pool[Math.floor(Math.random() * pool.length)], 180);
+        state.speaker = state.occupants.indexOf(a.occ);
+        updateWhoBtn();
+        return;
+      }
+    }
+
+    // 바닥 터치 → 내 캐릭터 이동
+    if (my && p.y > FLOOR.top - 20 && p.y < FLOOR.bottom + 10 && p.x > FLOOR.left - 10 && p.x < FLOOR.right + 10 && !isInsideTable(p.x, p.y)) {
+      if (state.mode !== 'roam') setMode('roam');
+      my.sitting = false;
+      my.tx = Math.max(FLOOR.left, Math.min(FLOOR.right, p.x));
+      my.ty = Math.max(FLOOR.top, Math.min(FLOOR.bottom, p.y));
+      my.waitTimer = 200;
+      if (Math.random() < 0.5 && my.speechTimer <= 0) say(my, '이쪽으로 갈게요~', 130);
+    }
+  });
+
+  /* ---------------- 모달 ---------------- */
+  function openSheet(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeSheet(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+  document.querySelectorAll('.sheet-back').forEach(function (back) {
+    back.addEventListener('click', function (evt) {
+      if (evt.target === back) back.classList.remove('open');
+    });
+  });
+
+  /* 캐릭터 피커 */
+  function buildPicker(container, selected, onPick) {
+    container.innerHTML = '';
+    CHAR_ORDER.forEach(function (key) {
+      var def = CHARS[key];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.innerHTML = '<span class="em">' + def.emoji + '</span><span>' + def.name + '</span>';
+      if (key === selected) btn.classList.add('on');
+      btn.addEventListener('click', function () {
+        container.querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); });
+        btn.classList.add('on');
+        onPick(key);
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  var joinChar = 'pochacco';
+  var friendChar = 'usagi';
+
+  function openJoin() {
+    var nameInput = document.getElementById('joinName');
+    if (!nameInput.value) {
+      nameInput.value = state.pendingJoin ? state.pendingJoin.name : '민지';
+    }
+    if (state.pendingJoin && CHARS[state.pendingJoin.char]) joinChar = state.pendingJoin.char;
+    buildPicker(document.getElementById('joinPicker'), joinChar, function (key) { joinChar = key; });
+    openSheet('joinBack');
+    setTimeout(function () { try { nameInput.focus(); nameInput.select(); } catch (e) {} }, 240);
+  }
+
+  document.getElementById('btnJoin').addEventListener('click', function () {
+    var nameInput = document.getElementById('joinName');
+    var name = (nameInput.value || '').trim().slice(0, 10) || '민지';
+    closeSheet('joinBack');
+    enterRoom(name, joinChar);
+    var mine = myActor();
+    if (mine) {
+      mine.jump = 14;
+      say(mine, '저 왔어요! 반가워요 🎉', 200);
+      spawnHearts(mine.x, mine.y - 54, 5);
+    }
+    updateGuests();
+    toast('회의실에 입장했어요!');
+  });
+
+  /* 안건 */
+  var boardText = document.getElementById('boardText');
+  document.getElementById('btnBoard').addEventListener('click', function () {
+    boardText.value = state.agenda.join('\n');
+    openSheet('boardBack');
+  });
+  document.getElementById('btnBoardSave').addEventListener('click', function () {
+    var lines = boardText.value.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l.length; });
+    state.agenda = lines.slice(0, 5).map(function (l) { return l.slice(0, 60); });
+    save();
+    updateGuests();
+    closeSheet('boardBack');
+    if (state.agenda.length) {
+      var a = actors[0];
+      if (a) say(a, '안건 적었어요! 화이트보드 봐요 ✏️', 190);
+      toast('화이트보드에 안건을 적었어요');
+    } else {
+      toast('안건을 지웠어요');
+    }
+  });
+  document.getElementById('btnBoardClear').addEventListener('click', function () {
+    state.agenda = [];
+    boardText.value = '';
+    save();
+    updateGuests();
+    closeSheet('boardBack');
+    toast('안건을 지웠어요');
+  });
+
+  /* 초대 */
+  var friendName = document.getElementById('friendName');
+
+  function updateGuests() {
+    var list = document.getElementById('guestList');
+    list.innerHTML = '';
+    state.occupants.forEach(function (o) {
+      var def = CHARS[o.char] || CHARS.pochacco;
+      var row = document.createElement('div');
+      row.className = 'guest-row';
+      var tag = o.me ? '나' : (o.host ? '단골' : '친구');
+      row.innerHTML = '<span class="em">' + def.emoji + '</span><span class="who-name"></span><span class="tag">' + tag + '</span>';
+      row.querySelector('.who-name').textContent = o.name + ' · ' + def.name;
+      if (!o.me && !o.host) {
+        var rm = document.createElement('button');
+        rm.className = 'rm';
+        rm.type = 'button';
+        rm.textContent = '×';
+        rm.addEventListener('click', function () {
+          state.occupants = state.occupants.filter(function (x) { return x !== o; });
+          if (state.speaker >= state.occupants.length) state.speaker = 0;
+          buildActors();
+          save();
+          updateGuests();
+          updateWhoBtn();
+          toast(o.name + ' 피클을 내보냈어요');
+        });
+        row.appendChild(rm);
+      }
+      list.appendChild(row);
+    });
+    document.getElementById('shareLink').value = shareURL();
+  }
+
+  document.getElementById('btnInvite').addEventListener('click', function () {
+    buildPicker(document.getElementById('friendPicker'), friendChar, function (key) { friendChar = key; });
+    updateGuests();
+    openSheet('inviteBack');
+  });
+
+  document.getElementById('btnAddFriend').addEventListener('click', function () {
+    var name = (friendName.value || '').trim().slice(0, 10);
+    if (!name) { toast('친구 피클 이름을 적어 주세요'); return; }
+    if (state.occupants.length >= 8) { toast('회의실이 가득 찼어요 (최대 8명)'); return; }
+    state.occupants.push(makeOccupant(name, friendChar, false, false));
+    buildActors();
+    save();
+    updateGuests();
+    friendName.value = '';
+    var last = actors[actors.length - 1];
+    if (last) {
+      last.jump = 14;
+      say(last, '초대받았어요! 안녕하세요 ' + (state.me ? state.me.name : '') + ' 님 🎉', 210);
+      spawnHearts(last.x, last.y - 54, 4);
+    }
+    toast(name + ' 피클이 회의실에 들어왔어요');
+  });
+
+  document.getElementById('btnCopy').addEventListener('click', function () {
+    var link = shareURL();
+    var done = function () { toast('초대 링크를 복사했어요'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, function () { fallbackCopy(link, done); });
+    } else {
+      fallbackCopy(link, done);
+    }
+  });
+
+  function fallbackCopy(text, done) {
+    var input = document.getElementById('shareLink');
+    input.value = text;
+    input.select();
+    input.setSelectionRange(0, 9999);
+    try {
+      document.execCommand('copy');
+      done();
+    } catch (e) {
+      toast('링크를 길게 눌러 복사해 주세요');
+    }
+  }
+
+  document.getElementById('btnShare').addEventListener('click', function () {
+    var link = shareURL();
+    if (navigator.share) {
+      navigator.share({ title: '포차코 & 키티 피클 회의실', text: '우리 피클 회의실 같이 들어와요!', url: link })
+        .catch(function () {});
+    } else {
+      fallbackCopy(link, function () { toast('링크를 복사했어요. 붙여넣어 보내세요'); });
+    }
+  });
+
+  /* 말걸기 */
+  document.getElementById('whoBtn').addEventListener('click', cycleSpeaker);
+  document.getElementById('btnSay').addEventListener('click', sendSpeech);
+  document.getElementById('talkInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); sendSpeech(); }
+  });
+
+  /* 모드 버튼 */
+  document.getElementById('btnRoam').addEventListener('click', function () { setMode('roam'); });
+  document.getElementById('btnMeet').addEventListener('click', function () { setMode('meeting'); });
+  document.getElementById('btnTea').addEventListener('click', function () { setMode('tea'); });
+  document.getElementById('btnCheer').addEventListener('click', cheerUp);
+
+  /* ---------------- 시작 ---------------- */
+  function boot() {
+    var saved = loadSaved();
+    if (saved) {
+      if (Array.isArray(saved.agenda)) state.agenda = saved.agenda.slice(0, 5);
+      if (Array.isArray(saved.occupants) && saved.occupants.length) {
+        state.occupants = saved.occupants.filter(function (o) { return o && CHARS[o.char]; }).map(function (o) {
+          return makeOccupant(String(o.name || '친구').slice(0, 10), o.char, !!o.me, !!o.host);
+        });
+      }
+    }
+    if (!state.occupants.length) state.occupants = defaultOccupants();
+
+    applyShareParam();
+
+    // 내 피클이 없으면 입장 화면
+    var hasMe = state.occupants.some(function (o) { return o.me; });
+    if (!hasMe) {
+      var savedName = saved && saved.meName ? saved.meName : null;
+      document.getElementById('joinName').value = state.pendingJoin ? state.pendingJoin.name : (savedName || '민지');
+    }
+
+    buildActors();
+    state.speaker = Math.max(0, state.occupants.findIndex(function (o) { return o.me; }));
+    updateWhoBtn();
+    resizeCanvas();
+
+    var first = actors[0];
+    if (first) say(first, '안녕! 회의실에 놀러 왔어요 🐶', 220);
+    if (actors[1]) say(actors[1], '반가워요! 자리 잡을까요? 🎀', 240);
+
+    if (!hasMe) {
+      openJoin();
+    } else {
+      updateGuests();
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  boot();
+
+  // 서비스 워커(있으면 오프라인 지원)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+
+  // 테스트용 노출
+  window.__pickle = {
+    state: state,
+    actors: actors,
+    setMode: setMode,
+    enterRoom: enterRoom,
+    shareURL: shareURL
+  };
+})();
+</script>
+</body>
+</html>
