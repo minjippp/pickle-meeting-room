@@ -1233,12 +1233,22 @@
   }
 
   /* ---------------- 테이블 ---------------- */
-  function drawChair(x, y, color) {
+  function drawChair(x, y, color, facing) {
     ctx.fillStyle = 'rgba(120, 90, 70, 0.1)';
     ctx.beginPath();
     ctx.ellipse(x, y + 12, 15, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // 등바치
+    var backY = facing === 'down' ? y + 8 : y - 24;
+    ctx.fillStyle = color;
+    roundRect(x - 13, backY, 26, 18, 7);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(200, 130, 150, 0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // 씨트
     ctx.fillStyle = color;
     roundRect(x - 14, y - 9, 28, 19, 8);
     ctx.fill();
@@ -1554,8 +1564,8 @@
         var ux = B.x - A.x;
         var uy = B.y - A.y;
         var d = Math.sqrt(ux * ux + uy * uy) || 0.01;
-        if (d < 64) {
-          var push = (64 - d) * 0.05 * speedScale;
+        if (d < 74) {
+          var push = (74 - d) * 0.12 * speedScale;
           var nx = ux / d;
           var ny = uy / d;
           A.x = Math.max(FLOOR.left, Math.min(FLOOR.right, A.x - nx * push));
@@ -1574,11 +1584,11 @@
     bubbleRects = [];
 
     var drawables = [];
-    drawables.push({ y: SEATS[0].y, fn: function () { drawChair(SEATS[0].x, SEATS[0].y, '#ffd6e4'); } });
-    drawables.push({ y: SEATS[1].y, fn: function () { drawChair(SEATS[1].x, SEATS[1].y, '#d6ebff'); } });
+    drawables.push({ y: SEATS[0].y, fn: function () { drawChair(SEATS[0].x, SEATS[0].y, '#ffd6e4', 'up'); } });
+    drawables.push({ y: SEATS[1].y, fn: function () { drawChair(SEATS[1].x, SEATS[1].y, '#d6ebff', 'up'); } });
     drawables.push({ y: table.y + table.h * 0.55, fn: drawTable });
-    drawables.push({ y: SEATS[2].y, fn: function () { drawChair(SEATS[2].x, SEATS[2].y, '#ffe8cc'); } });
-    drawables.push({ y: SEATS[3].y, fn: function () { drawChair(SEATS[3].x, SEATS[3].y, '#e6fcf5'); } });
+    drawables.push({ y: SEATS[2].y, fn: function () { drawChair(SEATS[2].x, SEATS[2].y, '#ffe8cc', 'down'); } });
+    drawables.push({ y: SEATS[3].y, fn: function () { drawChair(SEATS[3].x, SEATS[3].y, '#e6fcf5', 'down'); } });
     for (var i = 0; i < actors.length; i++) {
       (function (a) {
         var depth = a.sitting && a.sitIndex >= 0 ? (a.sitIndex < 2 ? table.y - 6 : a.y) : a.y;
