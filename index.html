@@ -1947,6 +1947,10 @@
     updateWhoBtn();
     resizeCanvas();
 
+    if (saved && (saved.mode === 'meeting' || saved.mode === 'tea')) {
+      setMode(saved.mode);
+    }
+
     var first = actors[0];
     if (first) say(first, '안녕! 회의실에 놀러 왔어요 🐶', 220);
     if (actors[1]) say(actors[1], '반가워요! 자리 잡을까요? 🎀', 240);
