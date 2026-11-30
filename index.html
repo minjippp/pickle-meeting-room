@@ -453,7 +453,7 @@
       emoji: '🐶',
       src: './assets/daengtongi.png',
       trim: [84, 74, 154, 191],
-      h: 88,
+      h: 96,
       color: '#4f7ed6'
     },
     bbyongtongi: {
@@ -462,7 +462,7 @@
       emoji: '📮',
       src: './assets/bbyongtongi.png',
       trim: [74, 94, 171, 143],
-      h: 64,
+      h: 70,
       color: '#e5323f'
     }
   };
@@ -1370,6 +1370,7 @@
     }
 
     drawNameTag(a, x, top, def);
+    drawSpeechBubble(a);
   }
 
   function drawNameTag(a, x, top, def) {
@@ -1434,7 +1435,8 @@
     var bw = Math.min(Math.max(widest + 20, 56), 190);
     var bh = 12 + lines.length * 13;
     var bx = Math.max(8, Math.min(W - bw - 8, a.x - bw / 2));
-    var by = headTop - bh - 10 - (lines.length - 1) * 6;
+    var by = headTop - bh - 16 - (lines.length - 1) * 6;
+    if (by < 6) by = 6;
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
     roundRect(bx, by, bw, bh, 11);
@@ -1520,6 +1522,26 @@
       hearts[k].life -= speedScale;
       if (hearts[k].life <= 0) hearts.splice(k, 1);
     }
+
+    // 서로 너무 붙으면 살짝 밀어내기(말풍선이 얼굴을 가리는 걸 줄임)
+    for (var p1 = 0; p1 < actors.length; p1++) {
+      for (var p2 = p1 + 1; p2 < actors.length; p2++) {
+        var A = actors[p1];
+        var B = actors[p2];
+        var ux = B.x - A.x;
+        var uy = B.y - A.y;
+        var d = Math.sqrt(ux * ux + uy * uy) || 0.01;
+        if (d < 46) {
+          var push = (46 - d) * 0.05 * speedScale;
+          var nx = ux / d;
+          var ny = uy / d;
+          A.x = Math.max(FLOOR.left, Math.min(FLOOR.right, A.x - nx * push));
+          A.y = Math.max(FLOOR.top, Math.min(FLOOR.bottom, A.y - ny * push));
+          B.x = Math.max(FLOOR.left, Math.min(FLOOR.right, B.x + nx * push));
+          B.y = Math.max(FLOOR.top, Math.min(FLOOR.bottom, B.y + ny * push));
+        }
+      }
+    }
   }
 
   /* ---------------- 렌더 ---------------- */
@@ -1541,8 +1563,6 @@
     }
     drawables.sort(function (a, b) { return a.y - b.y; });
     for (var d = 0; d < drawables.length; d++) drawables[d].fn();
-
-    for (var j = 0; j < actors.length; j++) drawSpeechBubble(actors[j]);
 
     for (var h = 0; h < hearts.length; h++) {
       var heart = hearts[h];
