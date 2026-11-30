@@ -92,9 +92,11 @@
   }
   canvas#room {
     display: block;
-    width: 100%;
     height: 100%;
-    max-width: 520px;
+    width: auto;
+    aspect-ratio: 400 / 560;
+    max-width: 100%;
+    max-height: 100%;
     border-radius: 20px;
     background: #fffaf5;
     border: 2px solid #f9dce4;
@@ -455,8 +457,8 @@
       name: '댕통이',
       emoji: '🐶',
       src: './assets/daengtongi.png',
-      trim: [46, 15, 227, 286],
-      h: 78,
+      trim: [61, 10, 197, 297],
+      h: 86,
       color: '#4f7ed6'
     },
     bbyongtongi: {
@@ -464,8 +466,8 @@
       name: '뿅통이',
       emoji: '📮',
       src: './assets/bbyongtongi.png',
-      trim: [54, 12, 211, 291],
-      h: 76,
+      trim: [74, 94, 171, 143],
+      h: 58,
       color: '#e5323f'
     }
   };
@@ -516,12 +518,12 @@
   var W = 400;
   var H = 560;
 
-  var table = { x: 116, y: 236, w: 168, h: 96 };
+  var table = { x: 120, y: 246, w: 160, h: 92 };
   var SEATS = [
-    { x: 152, y: 224 },
-    { x: 248, y: 224 },
-    { x: 152, y: 354 },
-    { x: 248, y: 354 }
+    { x: 152, y: 236 },
+    { x: 248, y: 236 },
+    { x: 152, y: 364 },
+    { x: 248, y: 364 }
   ];
   var TEA_SPOTS = [
     { x: 318, y: 182 },
@@ -1574,7 +1576,8 @@
       var a = actors[i];
       var def = CHARS[a.char] || CHARS.daengtongi;
       var top = a.y - a.jump - def.h;
-      if (Math.abs(p.x - a.x) < def.h * 0.32 && p.y > top - 6 && p.y < a.y + 12) {
+      var halfW = Math.max(18, (def.h * (def.trim[2] / def.trim[3])) * 0.46);
+      if (Math.abs(p.x - a.x) < halfW && p.y > top - 6 && p.y < a.y + 12) {
         a.jump = 15;
         spawnHearts(a.x, a.y - def.h - 6, 4);
         var pool = LINES[a.char] || LINES.daengtongi;
