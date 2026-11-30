@@ -462,7 +462,7 @@
       emoji: '📮',
       src: './assets/bbyongtongi.png',
       trim: [74, 94, 171, 143],
-      h: 70,
+      h: 74,
       color: '#e5323f'
     }
   };
@@ -505,6 +505,7 @@
 
   var actors = [];
   var hearts = [];
+  var bubbleRects = [];
   var frame = 0;
   var lastT = 0;
 
@@ -1436,7 +1437,22 @@
     var bh = 12 + lines.length * 13;
     var bx = Math.max(8, Math.min(W - bw - 8, a.x - bw / 2));
     var by = headTop - bh - 16 - (lines.length - 1) * 6;
+
+    // 다른 말풍선과 겹치면 위로 살짝 올림
+    for (var t = 0; t < 6; t++) {
+      var hit = false;
+      for (var r = 0; r < bubbleRects.length; r++) {
+        var o = bubbleRects[r];
+        if (bx < o.x + o.w + 4 && bx + bw + 4 > o.x && by < o.y + o.h + 4 && by + bh + 4 > o.y) {
+          hit = true;
+          break;
+        }
+      }
+      if (!hit) break;
+      by -= bh + 5;
+    }
     if (by < 6) by = 6;
+    bubbleRects.push({ x: bx, y: by, w: bw, h: bh });
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
     roundRect(bx, by, bw, bh, 11);
@@ -1531,8 +1547,8 @@
         var ux = B.x - A.x;
         var uy = B.y - A.y;
         var d = Math.sqrt(ux * ux + uy * uy) || 0.01;
-        if (d < 46) {
-          var push = (46 - d) * 0.05 * speedScale;
+        if (d < 64) {
+          var push = (64 - d) * 0.05 * speedScale;
           var nx = ux / d;
           var ny = uy / d;
           A.x = Math.max(FLOOR.left, Math.min(FLOOR.right, A.x - nx * push));
@@ -1548,6 +1564,7 @@
   function render() {
     ctx.clearRect(0, 0, W, H);
     drawRoom();
+    bubbleRects = [];
 
     var drawables = [];
     drawables.push({ y: SEATS[0].y, fn: function () { drawChair(SEATS[0].x, SEATS[0].y, '#ffd6e4'); } });
