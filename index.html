@@ -253,7 +253,7 @@
     align-items: center;
     gap: 6px;
   }
-  .picker button img { width: 62px; height: 62px; object-fit: contain; }
+  .picker button img { width: 64px; height: 64px; object-fit: contain; }
   .picker button.on {
     border-color: var(--pink);
     background: #ffeef4;
@@ -452,6 +452,7 @@
       name: '댕통이',
       emoji: '🐶',
       src: './assets/daengtongi.png',
+      thumb: './assets/thumb-daengtongi.png',
       trim: [84, 74, 154, 191],
       h: 96,
       color: '#4f7ed6'
@@ -461,6 +462,7 @@
       name: '뿅통이',
       emoji: '📮',
       src: './assets/bbyongtongi.png',
+      thumb: './assets/thumb-bbyongtongi.png',
       trim: [74, 94, 171, 143],
       h: 74,
       color: '#e5323f'
@@ -1657,7 +1659,7 @@
       var def = CHARS[key];
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.innerHTML = '<img src="' + def.src + '" alt="' + def.name + '" /><span>' + def.emoji + ' ' + def.name + '</span>';
+      btn.innerHTML = '<img src="' + def.thumb + '" alt="' + def.name + '" /><span>' + def.emoji + ' ' + def.name + '</span>';
       if (key === selected) btn.classList.add('on');
       btn.addEventListener('click', function () {
         Array.prototype.forEach.call(container.querySelectorAll('button'), function (b) { b.classList.remove('on'); });
@@ -1736,7 +1738,7 @@
       var row = document.createElement('div');
       row.className = 'guest-row';
       var tag = o.me ? '나' : (o.host ? '단골' : '친구');
-      row.innerHTML = '<img src="' + def.src + '" alt="" /><span class="who-name"></span><span class="tag">' + tag + '</span>';
+      row.innerHTML = '<img src="' + def.thumb + '" alt="" /><span class="who-name"></span><span class="tag">' + tag + '</span>';
       row.querySelector('.who-name').textContent = o.name + ' · ' + def.name;
       if (!o.me && !o.host) {
         var rm = document.createElement('button');

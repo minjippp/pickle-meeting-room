@@ -6,6 +6,8 @@ var ASSETS = [
   './manifest.json',
   './assets/daengtongi.png',
   './assets/bbyongtongi.png',
+  './assets/thumb-daengtongi.png',
+  './assets/thumb-bbyongtongi.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
