@@ -1,9 +1,11 @@
-/* 피클 회의실 - 오프라인에서도 열리도록 가벼운 캐시 */
-var CACHE = 'pickle-meeting-room-v1';
+/* 우체통 회의실 - 오프라인에서도 열리도록 가벼운 캐시 */
+var CACHE = 'tongtong-mailroom-v1';
 var ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './assets/daengtongi.png',
+  './assets/bbyongtongi.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];

@@ -1,0 +1,5 @@
+# 작업용 원본·임시 파일은 배포하지 않습니다
+assets/*_raw.png
+tools/
+*.psd
+.DS_Store
